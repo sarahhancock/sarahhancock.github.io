@@ -289,7 +289,7 @@ class SiteTests(unittest.TestCase):
     def test_commencement_update_uses_requested_wording(self):
         entries = json.loads((ROOT / 'files/updates.json').read_text())
         entry = next(item for item in entries if item['slug'] == 'harvard-seas-commencement-2026')
-        self.assertEqual(entry['summary'], 'Harvard SEAS featured me in its 2026 commencement coverage')
+        self.assertEqual(entry['summary'], 'Harvard SEAS featured me in its 2026 commencement coverage.')
 
     def test_inner_pages_offer_onward_navigation(self):
         destinations = ['index.html#about', 'research.html', 'publications.html', 'presentations.html', 'updates.html', 'cv.html']
