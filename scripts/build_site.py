@@ -11,10 +11,12 @@ THEMES = json.loads((ROOT / 'files/research-themes.json').read_text())
 PAPERS = json.loads((ROOT / 'files/publications.json').read_text())
 TALKS = json.loads((ROOT / 'files/presentations.json').read_text())
 EMAIL = 'sarahhancock@seas.harvard.edu'
-NAVIGATION = [('About me', 'index.html#about'), ('Research', 'research.html'), ('Publications', 'publications.html'), ('Presentations', 'presentations.html'), ('Updates & media', 'updates.html'), ('CV', 'cv.html')]
+NAVIGATION = [('About me', '/#about'), ('Research', '/research/'), ('Publications', '/publications/'), ('Presentations', '/presentations/'), ('Updates & media', '/updates/'), ('CV', '/cv/')]
+ORIGIN = 'https://sarahhancock.github.io'
 
 
 def page(title, active, content, description):
+    canonical = next(url for label, url in NAVIGATION if label == active)
     nav = ''.join(f'<a href="{url}"' + (' aria-current="page"' if label == active else '') + f'>{escape(label)}</a>' for label, url in NAVIGATION)
     heading = '' if active == 'Home' else f'<div class="page-banner"><h1>{escape(title)}</h1></div>'
     page_class = re.sub(r'[^a-z]+', '-', active.lower()).strip('-')
@@ -26,16 +28,17 @@ def page(title, active, content, description):
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{escape(title)} | Sarah Hancock</title>
   <meta name="description" content="{escape(description, quote=True)}">
-  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=methane-ocean-blue">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=methane-ocean-blue">
-  <link rel="stylesheet" href="css/site.css">
-  <link rel="stylesheet" href="css/research.css">
-  <script src="js/site.js" defer></script>
+  <link rel="canonical" href="{ORIGIN}{canonical}">
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png?v=methane-ocean-blue">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=methane-ocean-blue">
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/research.css">
+  <script src="/js/site.js" defer></script>
 </head>
 <body id="top" class="{'home-page' if active == 'Home' else 'inner-page'} page-{page_class}">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="page-header">
-    <a class="site-name" href="index.html">Sarah Hancock</a>
+    <a class="site-name" href="/">Sarah Hancock</a>
     <div class="nav-wrap">
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden aria-label="Open navigation"><span></span><span></span><span></span></button>
       <nav id="site-nav" aria-label="Main navigation">{nav}</nav>
@@ -61,7 +64,7 @@ def home():
         links.append(f'<li{current}><a{link_class} href="{url}">{escape(label)}</a></li>')
     content = re.sub(r'(<ul id="nav" class="nav">).*?(</ul>)', lambda match: match[1] + ''.join(links) + match[2], content, flags=re.S)
     footer_links = ''.join(f'<a href="{url}">{escape(label)}</a>' for label, url in NAVIGATION if label != 'About me')
-    research_links = ''.join(f'<li><a class="research-topic-link" href="research.html#{theme["slug"]}"><img class="research-topic-circle" src="images/research/{theme["thumbnail"]}" alt="" width="230" height="230" loading="lazy"><span>{escape(theme["title"])}</span></a></li>' for theme in THEMES)
+    research_links = ''.join(f'<li><a class="research-topic-link" href="/research/#{theme["slug"]}"><img class="research-topic-circle" src="/images/research/{theme["thumbnail"]}" alt="" width="230" height="230" loading="lazy"><span>{escape(theme["title"])}</span></a></li>' for theme in THEMES)
     more = f'''<section class="home-more" id="research-overview" aria-labelledby="home-research-heading"><div class="home-section-inner">
     <h2 id="home-research-heading">Research</h2>
     <div class="home-research-overview">
@@ -89,7 +92,23 @@ def updates():
 
 
 def about():
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=index.html#about"><link rel="canonical" href="https://sarahhancock.github.io/#about"><title>About Sarah Hancock</title></head><body><a href="index.html#about">About Sarah Hancock</a></body></html>'
+    return redirect('/#about', 'About Sarah Hancock')
+
+
+def redirect(destination, title):
+    # JavaScript preserves old fragment links; the refresh and link work without it.
+    script = f'''const target = new URL({json.dumps(destination)}, location.origin);
+target.search = location.search;
+if (!target.hash) target.hash = location.hash;
+location.replace(target.href);'''
+    return f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>{escape(title)}</title>
+<link rel="canonical" href="{ORIGIN}{escape(destination, quote=True)}">
+<script>{script}</script>
+<meta http-equiv="refresh" content="0;url={escape(destination, quote=True)}">
+</head><body><a href="{escape(destination, quote=True)}">{escape(title)}</a></body></html>
+'''
 
 
 def research():
@@ -99,10 +118,10 @@ def research():
     <p>To estimate emissions from TROPOMI satellite observations, I build on the work of the team that developed and maintains the <a href="https://carboninversion.com/">Integrated Methane Inversion (IMI)</a>. The IMI is an open-source tool that uses the GEOS-Chem atmospheric model to connect surface emissions to the methane concentrations satellites observe. I also contribute to its ongoing development.</p>
     </div>
     <ul class="research-logos" aria-label="Research organizations and tools">
-    <li><a href="https://acmg.seas.harvard.edu/"><img class="acmg-logo" src="images/acmg-logo.png" alt="Harvard Atmospheric Chemistry Modeling Group" width="541" height="482"></a></li>
-    <li><a href="https://www.unep.org/imeo"><img class="imeo-logo" src="images/imeo-logo.png" alt="UNEP International Methane Emissions Observatory (IMEO)" width="1932" height="441"></a></li>
-    <li><a href="https://carboninversion.com/"><img class="imi-logo" src="images/imi-logo.png" alt="Integrated Methane Inversion (IMI)" width="480" height="480"></a></li>
-    <li><a href="https://geoschem.github.io/"><img class="geos-chem-logo" src="images/geos-chem-logo.png" alt="GEOS-Chem" width="2306" height="336"></a></li>
+    <li><a href="https://acmg.seas.harvard.edu/"><img class="acmg-logo" src="/images/acmg-logo.png" alt="Harvard Atmospheric Chemistry Modeling Group" width="541" height="482"></a></li>
+    <li><a href="https://www.unep.org/imeo"><img class="imeo-logo" src="/images/imeo-logo.png" alt="UNEP International Methane Emissions Observatory (IMEO)" width="1932" height="441"></a></li>
+    <li><a href="https://carboninversion.com/"><img class="imi-logo" src="/images/imi-logo.png" alt="Integrated Methane Inversion (IMI)" width="480" height="480"></a></li>
+    <li><a href="https://geoschem.github.io/"><img class="geos-chem-logo" src="/images/geos-chem-logo.png" alt="GEOS-Chem" width="2306" height="336"></a></li>
     </ul>'''
     projects = {p['slug']: p for p in PROJECTS}
     content += ''.join(project_section(projects[theme['project']], theme) for theme in THEMES)
@@ -127,12 +146,12 @@ def project_section(p, theme):
 
 
 def research_figure(figure, caption_id):
-    image = 'images/research/' + figure['image']
+    image = '/images/research/' + figure['image']
     content = '<figure class="research-figure">'
     if 'mp4' in figure:
-        content += f'''<video data-autoplay controls muted loop playsinline preload="metadata" width="{figure['width']}" height="{figure['height']}" poster="images/research/{figure['poster']}" aria-label="{escape(figure['alt'], quote=True)}" aria-describedby="{caption_id}">
-        <source src="images/research/{figure['webm']}" type="video/webm">
-        <source src="images/research/{figure['mp4']}" type="video/mp4">
+        content += f'''<video data-autoplay controls muted loop playsinline preload="metadata" width="{figure['width']}" height="{figure['height']}" poster="/images/research/{figure['poster']}" aria-label="{escape(figure['alt'], quote=True)}" aria-describedby="{caption_id}">
+        <source src="/images/research/{figure['webm']}" type="video/webm">
+        <source src="/images/research/{figure['mp4']}" type="video/mp4">
         Your browser does not support embedded video.
         </video>'''
         figure_link = ''
@@ -144,8 +163,7 @@ def research_figure(figure, caption_id):
 
 
 def project_redirect(p):
-    destination = f'research.html#{p["slug"]}'
-    return f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url={destination}"><link rel="canonical" href="https://sarahhancock.github.io/{destination}"><title>{escape(p["title"])}</title></head><body><a href="{destination}">{escape(p["title"])}</a></body></html>'
+    return redirect(f'/research/#{p["slug"]}', p['title'])
 
 
 def publications():
@@ -181,15 +199,20 @@ def presentations():
 
 
 def cv():
-    content = '<p class="pdf-link"><a href="files/Hancock_CV.pdf" target="_blank" rel="noopener">Open PDF in a new tab</a></p><object class="cv-viewer" data="files/Hancock_CV.pdf#view=FitH" type="application/pdf" aria-label="Sarah Hancock curriculum vitae"><p>Your browser cannot display the embedded PDF. <a href="files/Hancock_CV.pdf">Read the CV here.</a></p></object>'
+    content = '<p class="pdf-link"><a href="/files/Hancock_CV.pdf" target="_blank" rel="noopener">Open PDF in a new tab</a></p><object class="cv-viewer" data="/files/Hancock_CV.pdf#view=FitH" type="application/pdf" aria-label="Sarah Hancock curriculum vitae"><p>Your browser cannot display the embedded PDF. <a href="/files/Hancock_CV.pdf">Read the CV here.</a></p></object>'
     return page('Curriculum Vitae', 'CV', content, 'Read Sarah Hancock’s curriculum vitae, including education, research experience, publications, and teaching.')
 
 
 def build():
-    pages = {'index.html': home(), 'about.html': about(), 'research.html': research(), 'publications.html': publications(), 'presentations.html': presentations(), 'updates.html': updates(), 'cv.html': cv()}
+    pages = {'index.html': home(), 'about.html': about()}
+    for slug, render in [('research', research), ('publications', publications), ('presentations', presentations), ('updates', updates), ('cv', cv)]:
+        pages[f'{slug}/index.html'] = render()
+        pages[f'{slug}.html'] = redirect(f'/{slug}/', f'{slug.title()} | Sarah Hancock')
     pages.update({p['slug'] + '.html': project_redirect(p) for p in PROJECTS})
     for filename, content in pages.items():
-        (ROOT / filename).write_text(content)
+        path = ROOT / filename
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content)
     print(f'Built {len(pages)} pages')
 
 

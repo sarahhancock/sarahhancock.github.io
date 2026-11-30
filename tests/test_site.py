@@ -8,6 +8,8 @@ import unittest
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+CLEAN_ROUTES = ['research', 'publications', 'presentations', 'updates', 'cv']
+SITE_PAGES = sorted(set(ROOT.glob('*.html')) | {ROOT / slug / 'index.html' for slug in CLEAN_ROUTES})
 
 
 class Page(HTMLParser):
@@ -30,6 +32,8 @@ class Page(HTMLParser):
             self.links.append(attrs['href'])
             if self.in_nav and 'mobile-btn' not in attrs.get('class', ''):
                 self.nav_links.append(attrs['href'])
+        if tag == 'link' and attrs.get('rel') in ('stylesheet', 'icon'):
+            self.assets.append(attrs['href'])
         if tag in ('img', 'script', 'object', 'video', 'source'):
             self.assets.append(attrs.get('src', attrs.get('data', '')))
             if attrs.get('poster'):
@@ -42,20 +46,22 @@ class Page(HTMLParser):
 
 class SiteTests(unittest.TestCase):
     def test_local_destinations(self):
-        for path in ROOT.glob('*.html'):
+        for path in SITE_PAGES:
             page = Page(path)
             for link in page.links + page.assets:
                 url = urlsplit(link)
                 if url.scheme or url.netloc or not link:
                     continue
-                target = ROOT / unquote(url.path) if url.path else path
+                target = (ROOT / unquote(url.path).lstrip('/') if url.path.startswith('/') else path.parent / unquote(url.path)) if url.path else path
+                if target.is_dir():
+                    target /= 'index.html'
                 with self.subTest(page=path.name, link=link):
                     self.assertTrue(target.is_file(), str(target))
                     if url.fragment and target.suffix == '.html':
                         self.assertIn(unquote(url.fragment), Page(target).ids)
 
     def test_publication_links(self):
-        links = Page(ROOT / 'publications.html').links
+        links = Page(ROOT / 'publications/index.html').links
         for paper in json.loads((ROOT / 'files/publications.json').read_text()):
             with self.subTest(paper=paper['title']):
                 self.assertEqual(links.count(paper['doi']), 2)
@@ -65,15 +71,15 @@ class SiteTests(unittest.TestCase):
         paper = next(p for p in papers if p['doi'] == 'https://doi.org/10.1021/acsestair.6c00300')
         self.assertEqual(paper['status'], 'published')
         self.assertEqual(paper['group'], 'co')
-        self.assertNotIn('https://doi.org/10.31223/x5n52s', Page(ROOT / 'publications.html').links)
+        self.assertNotIn('https://doi.org/10.31223/x5n52s', Page(ROOT / 'publications/index.html').links)
 
     def test_navigation_consistency(self):
-        expected = ['index.html#about', 'research.html', 'publications.html', 'presentations.html', 'updates.html', 'cv.html']
-        for path in ROOT.glob('*.html'):
+        expected = ['/#about', '/research/', '/publications/', '/presentations/', '/updates/', '/cv/']
+        for path in SITE_PAGES:
             if 'http-equiv="refresh"' in path.read_text():
                 continue  # Backward-compatible redirect, not a duplicate biography.
             links = Page(path).nav_links
-            normalized = [{'#home': 'index.html', '#about': 'index.html#about'}.get(link, link) for link in links]
+            normalized = [{'#about': '/#about'}.get(link, link) for link in links]
             self.assertEqual(normalized, expected, path.name)
 
     def test_home_identity_preserved(self):
@@ -87,15 +93,15 @@ class SiteTests(unittest.TestCase):
         home = (ROOT / 'index.html').read_text()
         footer = home.split('<footer class="home-footer">', 1)[1].split('</footer>', 1)[0]
         self.assertIn('aria-label="More pages"', footer)
-        for page in ['research.html', 'publications.html', 'presentations.html', 'updates.html', 'cv.html']:
+        for page in [f'/{slug}/' for slug in CLEAN_ROUTES]:
             self.assertIn(f'href="{page}"', footer)
 
     def test_home_has_research_without_update_feed(self):
         home = Page(ROOT / 'index.html')
         for theme in json.loads((ROOT / 'files/research-themes.json').read_text()):
-            self.assertIn('research.html#' + theme['slug'], home.links)
+            self.assertIn('/research/#' + theme['slug'], home.links)
         for entry in json.loads((ROOT / 'files/updates.json').read_text()):
-            self.assertNotIn('updates.html#' + entry['slug'], home.links)
+            self.assertNotIn('/updates/#' + entry['slug'], home.links)
         html = (ROOT / 'index.html').read_text()
         self.assertIn('id="research-overview"', html)
         self.assertIn('home-research-overview', html)
@@ -103,7 +109,7 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(html.count('class="research-topic-circle"'), 3)
         self.assertNotIn('home-updates', html)
         self.assertNotIn('home-updates-heading', html)
-        self.assertIn('updates.html', home.links)
+        self.assertIn('/updates/', home.links)
         for theme in json.loads((ROOT / 'files/research-themes.json').read_text()):
             self.assertIn(theme['thumbnail'], html)
         self.assertNotIn('More about my research', html)
@@ -111,7 +117,7 @@ class SiteTests(unittest.TestCase):
         self.assertIn('estimate emissions and quantify their uncertainties.', html)
 
     def test_research_overview_mentions_imi_and_collaborators(self):
-        html = (ROOT / 'research.html').read_text()
+        html = (ROOT / 'research/index.html').read_text()
         self.assertIn('images/imi-logo.png', html)
         self.assertIn('Integrated Methane Inversion (IMI)', html)
         self.assertIn('I also contribute to its ongoing development.', html)
@@ -120,11 +126,11 @@ class SiteTests(unittest.TestCase):
         self.assertIn('continental and national scales.', html)
 
     def test_unfinished_slides_are_not_linked(self):
-        for path in ROOT.glob('*.html'):
+        for path in SITE_PAGES:
             self.assertNotIn('Hancock_AGU_2026.pptx', path.read_text())
 
     def test_research_logos_below_overview(self):
-        html = (ROOT / 'research.html').read_text()
+        html = (ROOT / 'research/index.html').read_text()
         logos = html.split('<ul class="research-logos"', 1)[1].split('</ul>', 1)[0]
         self.assertLess(html.index('I also contribute to its ongoing development.'), html.index('class="research-logos"'))
         self.assertLess(html.index('class="research-logos"'), html.index('class="research-project"'))
@@ -145,12 +151,12 @@ class SiteTests(unittest.TestCase):
 
     def test_scholar_profile(self):
         profile = 'https://scholar.google.com/citations?user=AaRgiAwAAAAJ&hl=en'
-        for path in ROOT.glob('*.html'):
+        for path in SITE_PAGES:
             if 'http-equiv="refresh"' not in path.read_text():
                 self.assertIn(profile, Page(path).links, path.name)
 
     def test_research_is_one_page(self):
-        path = ROOT / 'research.html'
+        path = ROOT / 'research/index.html'
         page = Page(path)
         for project in json.loads((ROOT / 'files/projects.json').read_text()):
             self.assertIn(project['slug'], page.ids)
@@ -166,12 +172,12 @@ class SiteTests(unittest.TestCase):
             'Analytical inversion methodology',
         ])
         self.assertEqual(themes[1]['project'], 'palm-oil-methane')
-        html = (ROOT / 'research.html').read_text()
+        html = (ROOT / 'research/index.html').read_text()
         positions = [html.index(f'<h2 id="{theme["slug"]}-heading">') for theme in themes]
         self.assertEqual(positions, sorted(positions))
 
     def test_research_media_have_autoplay_controls_and_no_notes(self):
-        html = (ROOT / 'research.html').read_text()
+        html = (ROOT / 'research/index.html').read_text()
         self.assertIn('<video data-autoplay controls muted loop playsinline preload="metadata"', html)
         self.assertNotIn('Figure notes', html)
         self.assertNotIn('figure-notes', html)
@@ -198,7 +204,7 @@ class SiteTests(unittest.TestCase):
         self.assertNotIn('.csv', html)
 
     def test_palm_oil_movie_follows_colombia_figure(self):
-        html = unescape((ROOT / 'research.html').read_text())
+        html = unescape((ROOT / 'research/index.html').read_text())
         section = html.split('<section class="research-project" id="national-reporting-and-mitigation"', 1)[1].split('</section>', 1)[0]
         self.assertIn('<div class="theme-media">', section)
         self.assertLess(section.index('colombia_inventory_schematic_navy.png'), section.index('palm_oil_mills_navy.webm'))
@@ -210,7 +216,7 @@ class SiteTests(unittest.TestCase):
         self.assertNotIn('View static figure', html)
 
     def test_updates_are_real_links_not_photo_placeholders(self):
-        html = (ROOT / 'updates.html').read_text()
+        html = (ROOT / 'updates/index.html').read_text()
         self.assertIn('Updates &amp; Media', html)
         self.assertNotIn('Photo to add', html)
         self.assertNotIn('Example caption', html)
@@ -221,23 +227,23 @@ class SiteTests(unittest.TestCase):
         self.assertEqual([e['date'] for e in entries], sorted([e['date'] for e in entries], reverse=True))
         for entry in entries:
             for link in entry['links']:
-                self.assertIn(link['url'], Page(ROOT / 'updates.html').links)
+                self.assertIn(link['url'], Page(ROOT / 'updates/index.html').links)
         workshop = next(entry for entry in entries if entry['slug'] == 'sao-paulo-methane-workshop')
         self.assertEqual(len(workshop['links']), 2)
 
     def test_research_is_concise_and_first_author_only(self):
         themes = json.loads((ROOT / 'files/research-themes.json').read_text())
-        research = Page(ROOT / 'research.html')
+        research = Page(ROOT / 'research/index.html')
         papers = json.loads((ROOT / 'files/publications.json').read_text())
         for paper in papers:
             if paper['group'] == 'co':
                 self.assertNotIn(paper['doi'], research.links)
         for theme in themes:
             self.assertLessEqual(len(theme['intro'].split()), 75)
-            self.assertIn(theme['intro'], unescape((ROOT / 'research.html').read_text()))
+            self.assertIn(theme['intro'], unescape((ROOT / 'research/index.html').read_text()))
             for paragraph in theme.get('paragraphs', []):
-                self.assertIn(paragraph, unescape((ROOT / 'research.html').read_text()))
-        self.assertNotIn('Current project:', (ROOT / 'research.html').read_text())
+                self.assertIn(paragraph, unescape((ROOT / 'research/index.html').read_text()))
+        self.assertNotIn('Current project:', (ROOT / 'research/index.html').read_text())
 
     def test_research_descriptions_use_general_audience_language(self):
         themes = json.loads((ROOT / 'files/research-themes.json').read_text())
@@ -252,7 +258,7 @@ class SiteTests(unittest.TestCase):
         for theme in json.loads((ROOT / 'files/research-themes.json').read_text()):
             for paper in theme['papers']:
                 self.assertTrue(paper['label'].startswith('Manuscript on '))
-                self.assertIn(paper['label'], unescape((ROOT / 'research.html').read_text()))
+                self.assertIn(paper['label'], unescape((ROOT / 'research/index.html').read_text()))
 
     def test_updated_research_media_and_sunset(self):
         themes = json.loads((ROOT / 'files/research-themes.json').read_text())
@@ -262,10 +268,10 @@ class SiteTests(unittest.TestCase):
         self.assertTrue((ROOT / 'images/ocean-sunset.jpg').is_file())
         for css in ['css/home.css', 'css/site.css']:
             self.assertIn('images/ocean-sunset.jpg', (ROOT / css).read_text())
-        self.assertNotIn('source/data/', (ROOT / 'research.html').read_text())
+        self.assertNotIn('source/data/', (ROOT / 'research/index.html').read_text())
 
     def test_methodology_omits_removed_passages(self):
-        html = unescape((ROOT / 'research.html').read_text())
+        html = unescape((ROOT / 'research/index.html').read_text())
         self.assertNotIn('Several are already part of the IMI, and others are under review.', html)
         self.assertNotIn('We also combine TROPOMI with GOSAT and point-source observations', html)
         self.assertIn('We separate sectors that overlap in space', html)
@@ -280,11 +286,11 @@ class SiteTests(unittest.TestCase):
         self.assertIn('#6d96b5', svg)
         self.assertIn('#9bbfdf', svg)
         self.assertIn('<title>Methane and ocean</title>', svg)
-        for path in ROOT.glob('*.html'):
+        for path in SITE_PAGES:
             html = path.read_text()
             if 'http-equiv="refresh"' not in html:
-                self.assertIn('type="image/svg+xml" href="favicon.svg?v=methane-ocean-blue"', html, path.name)
-                self.assertIn('href="favicon.png?v=methane-ocean-blue"', html, path.name)
+                self.assertIn('type="image/svg+xml" href="/favicon.svg?v=methane-ocean-blue"', html, path.name)
+                self.assertIn('href="/favicon.png?v=methane-ocean-blue"', html, path.name)
 
     def test_commencement_update_uses_requested_wording(self):
         entries = json.loads((ROOT / 'files/updates.json').read_text())
@@ -292,9 +298,9 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(entry['summary'], 'Harvard SEAS featured me in its 2026 commencement coverage.')
 
     def test_inner_pages_offer_onward_navigation(self):
-        destinations = ['index.html#about', 'research.html', 'publications.html', 'presentations.html', 'updates.html', 'cv.html']
+        destinations = ['/#about', '/research/', '/publications/', '/presentations/', '/updates/', '/cv/']
         for filename in destinations[1:]:
-            html = (ROOT / filename).read_text()
+            html = (ROOT / filename.strip('/') / 'index.html').read_text()
             footer = html.split('<footer class="site-footer">', 1)[1].split('</footer>', 1)[0]
             self.assertIn('aria-label="More pages"', footer)
             for destination in destinations:
@@ -302,7 +308,7 @@ class SiteTests(unittest.TestCase):
                     self.assertIn(f'href="{destination}"', footer)
 
     def test_talks_are_chronological_and_title_led(self):
-        html = (ROOT / 'presentations.html').read_text()
+        html = (ROOT / 'presentations/index.html').read_text()
         dates = re.findall(r'<time datetime="(\d{4}-\d{2})">', html)
         self.assertEqual(len(dates), len(json.loads((ROOT / 'files/presentations.json').read_text())))
         self.assertEqual(dates, sorted(dates, reverse=True))
@@ -310,10 +316,10 @@ class SiteTests(unittest.TestCase):
         self.assertIn('class="talk-event"', html)
 
     def test_research_keeps_main_imi_links_without_contribution_list(self):
-        html = (ROOT / 'research.html').read_text()
+        html = (ROOT / 'research/index.html').read_text()
         self.assertNotIn('IMI code contributions', html)
         self.assertNotIn('development-links', html)
-        links = Page(ROOT / 'research.html').links
+        links = Page(ROOT / 'research/index.html').links
         self.assertFalse(any('/pull/' in link for link in links))
         for url in ['https://carboninversion.com/', 'https://imi.readthedocs.io/', 'https://github.com/geoschem/integrated_methane_inversion']:
             self.assertIn(url, links)
@@ -331,12 +337,12 @@ class SiteTests(unittest.TestCase):
 
     def test_analytical_topic_keeps_existing_links(self):
         home = (ROOT / 'index.html').read_text()
-        research = (ROOT / 'research.html').read_text()
+        research = (ROOT / 'research/index.html').read_text()
         for html in [home, research]:
             self.assertIn('Analytical inversion methodology', html)
             self.assertNotIn('Methane inversion methodology', html)
-        self.assertIn('research.html#methane-inversion-methodology', Page(ROOT / 'index.html').links)
-        self.assertIn('methane-inversion-methodology', Page(ROOT / 'research.html').ids)
+        self.assertIn('/research/#methane-inversion-methodology', Page(ROOT / 'index.html').links)
+        self.assertIn('methane-inversion-methodology', Page(ROOT / 'research/index.html').ids)
 
     def test_unfinished_assets_are_excluded_from_publishing(self):
         ignored = (ROOT / '.gitignore').read_text()
@@ -350,6 +356,29 @@ class SiteTests(unittest.TestCase):
         self.assertIn('chemistry–climate model ensembles', ozone['title'])
         self.assertIn(ozone['title'], ozone['citation'])
         self.assertEqual(normalize('PM<sub>2.5</sub>'), normalize('PM2.5'))
+
+
+    def test_clean_pages_have_canonical_urls_and_legacy_redirects(self):
+        for slug in CLEAN_ROUTES:
+            page = ROOT / slug / 'index.html'
+            html = page.read_text()
+            self.assertIn(f'<link rel="canonical" href="https://sarahhancock.github.io/{slug}/">', html)
+            self.assertNotIn('http-equiv="refresh"', html)
+            alias = (ROOT / f'{slug}.html').read_text()
+            self.assertIn(f'content="0;url=/{slug}/"', alias)
+            self.assertIn('target.hash = location.hash', alias)
+            self.assertIn('target.search = location.search', alias)
+            for link in Page(page).nav_links:
+                self.assertTrue(link.startswith('/'))
+                self.assertNotIn('.html', link)
+        self.assertIn('href="https://sarahhancock.github.io/"', (ROOT / 'index.html').read_text())
+        self.assertIn('content="0;url=/#about"', (ROOT / 'about.html').read_text())
+
+    def test_nested_pages_use_root_relative_assets(self):
+        for slug in CLEAN_ROUTES:
+            for asset in Page(ROOT / slug / 'index.html').assets:
+                if asset:
+                    self.assertTrue(asset.startswith('/'), (slug, asset))
 
 
 if __name__ == '__main__':

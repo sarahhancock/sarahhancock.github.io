@@ -12,7 +12,7 @@ def main():
     runpy.run_path(str(ROOT / "scripts/build_site.py"), run_name="__main__")
     handler = partial(SimpleHTTPRequestHandler, directory=str(ROOT))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
-        url = f"http://127.0.0.1:{server.server_port}/index.html"
+        url = f"http://127.0.0.1:{server.server_port}/"
         print(f"\nWebsite preview: {url}", flush=True)
         print("Keep this window open while previewing. Close it to stop.\n", flush=True)
         webbrowser.open(url)

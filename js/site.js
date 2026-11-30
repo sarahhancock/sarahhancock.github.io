@@ -1,4 +1,8 @@
 document.documentElement.classList.add('has-js');
+// Keep explicit index links working while showing the canonical directory URL.
+if (location.pathname.endsWith('/index.html')) {
+  history.replaceState(null, '', location.pathname.slice(0, -10) + location.search + location.hash);
+}
 for (const [buttonSelector, navSelector] of [['.menu-toggle', '#site-nav'], ['.home-menu-toggle', '#nav']]) {
   const toggle = document.querySelector(buttonSelector);
   const nav = document.querySelector(navSelector);
@@ -44,13 +48,13 @@ for (const video of document.querySelectorAll('video[data-autoplay]')) {
 
 // Preserve links shared when the site was a single page.
 function routeLegacySection() {
-  if (!location.pathname.endsWith('/') && !location.pathname.endsWith('/index.html')) return;
+  if (location.pathname !== '/') return;
   const legacyPages = {
-    '#research': 'research.html',
-    '#publications': 'publications.html',
-    '#presentations': 'presentations.html'
+    '#research': '/research/',
+    '#publications': '/publications/',
+    '#presentations': '/presentations/'
   };
-  if (legacyPages[location.hash]) location.replace(legacyPages[location.hash]);
+  if (legacyPages[location.hash]) location.replace(legacyPages[location.hash] + location.search);
 }
 routeLegacySection();
 window.addEventListener('hashchange', routeLegacySection);
