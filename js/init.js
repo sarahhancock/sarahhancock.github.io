@@ -91,11 +91,12 @@
 		var h = $('#about').offset().top;
 		var y = $(window).scrollTop();
       var nav = $('#nav-wrap');
+      var revealOffset = parseFloat($('#about').css('scroll-margin-top')) || 90;
       var maxScroll = Math.max(0, $(document).height() - $(window).height());
       // On tall screens, the page can end before the About section reaches the top.
-      var revealAt = Math.min(h - 90, Math.max(0, maxScroll - 140));
+      var revealAt = Math.min(h - revealOffset - 1, Math.max(0, maxScroll - 140));
 
-      if ($(window).outerWidth() <= 768) {
+      if ($(window).outerWidth() <= 767) {
          nav.removeClass('opaque is-hidden');
          return;
       }

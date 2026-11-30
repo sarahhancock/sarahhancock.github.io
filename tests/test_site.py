@@ -335,6 +335,15 @@ class SiteTests(unittest.TestCase):
         self.assertIn('aria-controls="nav"', html)
         self.assertIn("['.home-menu-toggle', '#nav']", (ROOT / 'js/site.js').read_text())
 
+    def test_home_navigation_starts_hidden_without_hiding_mobile_fallback(self):
+        html = (ROOT / 'index.html').read_text()
+        self.assertIn('<nav id="nav-wrap" class="is-hidden"', html)
+        css = (ROOT / 'css/home.css').read_text()
+        self.assertIn('.no-js #nav-wrap.is-hidden { opacity: 1; visibility: visible;', css)
+        self.assertIn('#nav-wrap.is-hidden { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }', css)
+        self.assertIn('outerWidth() <= 767', (ROOT / 'js/init.js').read_text())
+        self.assertIn("css('scroll-margin-top')", (ROOT / 'js/init.js').read_text())
+
     def test_analytical_topic_keeps_existing_links(self):
         home = (ROOT / 'index.html').read_text()
         research = (ROOT / 'research/index.html').read_text()
