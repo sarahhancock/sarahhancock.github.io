@@ -270,6 +270,32 @@
    Custom Refresh Overrides
    ================================================================== */
 
+@media only screen and (max-width: 767px) {
+   #publications .main-col,
+   #presentations .main-col,
+   #about .main-col {
+      padding-left: 0;
+      padding-right: 0;
+   }
+
+   #publications .paper-title { font-size: 17px; }
+
+   #publications .header-col,
+   #presentations .header-col {
+      width: 100%;
+      float: none;
+   }
+
+   #publications h1 span,
+   #presentations h1 span {
+      border-bottom: 0;
+      text-decoration: underline;
+      text-decoration-color: var(--accent-strong);
+      text-decoration-thickness: 3px;
+      text-underline-offset: 3px;
+   }
+}
+
 @media only screen and (max-width: 1024px) {
 
    header {
@@ -420,7 +446,7 @@
 
    #about .main-col {
       padding-left: 0;
-      padding-right: 30px;
+      padding-right: 0;
    }
 
    #publications .header-col,

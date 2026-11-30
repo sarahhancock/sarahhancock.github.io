@@ -1,0 +1,58 @@
+[
+  {
+    "slug": "harvard-seas-commencement-2026",
+    "date": "2026-05-29",
+    "display_date": "May 29, 2026",
+    "title": "Graduating from Harvard",
+    "summary": "Harvard SEAS featured me in its 2026 commencement coverage",
+    "links": [
+      {
+        "url": "https://seas.harvard.edu/news/2026-commencement",
+        "label": "Harvard SEAS"
+      }
+    ]
+  },
+  {
+    "slug": "sao-paulo-methane-workshop",
+    "date": "2025-12-03",
+    "display_date": "December 3, 2025",
+    "title": "Sharing our South America work in São Paulo",
+    "summary": "I presented our South America methane work at the Harvard Methane Initiative workshop in São Paulo.",
+    "links": [
+      {
+        "url": "https://www.drclas.harvard.edu/news/2025/12/science-policy-and-law-meet-harvards-methane-workshop-sao-paulo",
+        "label": "Harvard DRCLAS"
+      },
+      {
+        "url": "https://salatainstitute.harvard.edu/harvard-methane-initiative-conducts-research-workshop-in-sao-paulo-brazil/",
+        "label": "Salata Institute"
+      }
+    ]
+  },
+  {
+    "slug": "south-america-research-brief",
+    "date": "2025-11-05",
+    "display_date": "November 5, 2025",
+    "title": "Our South America paper in the Salata Institute",
+    "summary": "The Salata Institute published a short brief on our satellite estimates of methane emissions across South America.",
+    "links": [
+      {
+        "url": "https://salatainstitute.harvard.edu/research-brief-satellite-quantification-of-methane-emissions-from-south-american-countries/",
+        "label": "Read the brief"
+      }
+    ]
+  },
+  {
+    "slug": "colombia-in-imeo-2025-report",
+    "date": "2025-10-03",
+    "display_date": "October 2025",
+    "title": "Colombia work in IMEO's annual report",
+    "summary": "IMEO's An Eye on Methane 2025 report discusses our work combining emission inventories and satellite observations in Colombia in the section \"Establishing a baseline in Colombia\" (page 31).",
+    "links": [
+      {
+        "url": "https://www.unep.org/en/publications/report/eye-methane-2025-measurement-momentum",
+        "label": "UNEP report"
+      }
+    ]
+  }
+]

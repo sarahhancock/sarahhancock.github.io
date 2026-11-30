@@ -810,6 +810,73 @@ footer .row {
    padding: 8px 0 2px;
 }
 
+/* Nested citation rows should fill the text column, not inherit its container width. */
+#publications .main-col > .row,
+#presentations .main-col > .row,
+#about .main-col > .row {
+   width: 100%;
+   max-width: none;
+   margin-left: 0;
+   margin-right: 0;
+}
+
+#publications .publication-group:not(:first-child) {
+   margin-top: 34px;
+}
+
+#publications .paper-title {
+   font: 19px/1.5 'opensans-semibold', sans-serif;
+   letter-spacing: 0;
+   margin: 0 0 10px;
+   overflow-wrap: anywhere;
+}
+
+#publications .paper-title a,
+#publications .paper-title a:visited {
+   color: var(--text-strong);
+   text-decoration: none;
+}
+
+#publications .paper-title a:hover {
+   color: var(--accent-strong);
+   text-decoration: underline;
+   text-underline-offset: 3px;
+}
+
+#publications .item .paper-authors {
+   font-size: 13px;
+   line-height: 1.8;
+   margin-bottom: 10px;
+}
+
+#publications .paper-authors b {
+   font-size: inherit;
+   line-height: inherit;
+   color: var(--text-strong);
+}
+
+#publications .item .paper-details {
+   font-size: 13px;
+   line-height: 1.8;
+   color: #465b70;
+}
+
+.paper-year {
+   font-family: 'opensans-bold', sans-serif;
+   margin-left: 8px;
+}
+
+.paper-status {
+   display: inline-block;
+   color: #315b85;
+   margin-left: 6px;
+}
+
+a:focus-visible {
+   outline: 2px solid #80b4e6;
+   outline-offset: 4px;
+}
+
 footer {
    margin: 0 0 54px;
    padding-top: 0;

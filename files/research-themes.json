@@ -1,0 +1,97 @@
+[
+  {
+    "slug": "methane-variability-and-drivers",
+    "title": "Methane variability and its drivers",
+    "short_title": "Variability and drivers",
+    "intro": "Atmospheric methane continues to rise, but which regions and sources drive this increase is still uncertain. South America is a key region, with large wetland emissions from the Amazon, Orinoco, Pantanal and Paraná floodplains and large livestock emissions.",
+    "paragraphs": [
+      "We use monthly inversions of TROPOMI satellite observations with the Integrated Methane Inversion (IMI) to follow how emissions change between seasons and years and to separate wetland from human sources. For wetlands, we ask how emissions respond to hydrology by comparing them with the water stored on land measured by GRACE-FO, the inundated area seen by CYGNSS and the El Niño–Southern Oscillation, which brings wet and dry years to the major river basins.",
+      "For livestock, we ask why emissions inferred from satellites can differ from national inventories, for example because emission factors, which depend on animal weight, feed intake and diet quality, may not keep pace with changes in how cattle are raised. Understanding these drivers tells us how emissions will respond to a changing climate and where mitigation will be most effective."
+    ],
+    "project": "south-america-methane-trends",
+    "thumbnail": "circle_theme1_wetlands_circle.png",
+    "figure": {
+      "image": "sa_wetlands_enso_static_navy.png",
+      "poster": "sa_wetlands_enso_poster_navy.png",
+      "mp4": "sa_wetlands_enso_navy.mp4",
+      "webm": "sa_wetlands_enso_navy.webm",
+      "width": 1216,
+      "height": 1208,
+      "status": "preliminary",
+      "caption": "Monthly wetland methane emissions across South America, 2019–2025, alongside El Niño and La Niña. Preliminary results.",
+      "alt": "A map shows South American wetland methane emissions, with monthly dates, the ENSO phase, and a timeline of total wetland emissions. Emissions shift seasonally between northern and southern floodplains, rise during the 2021–2022 La Niña, and fall after the 2023–2024 El Niño.",
+      "credit": "Contains modified Copernicus Sentinel-5P data. Modeled with GEOS-Chem and IMI; fine-scale wetland patterns follow the WetCHARTs-CYGNSS prior. ENSO periods: NOAA. Borders: Natural Earth."
+    },
+    "papers": [
+      {"label": "Manuscript on methane trends in Colombia", "url": "https://doi.org/10.5194/egusphere-2026-5754"}
+    ]
+  },
+  {
+    "slug": "national-reporting-and-mitigation",
+    "title": "National emission reporting and methane mitigation",
+    "short_title": "Reporting and mitigation",
+    "intro": "Methane has a short atmospheric lifetime, so reducing its emissions is one of the fastest ways to slow warming.",
+    "paragraphs": [
+      "Under the Paris Agreement, countries report their emissions by sector in national inventories, which are the basis for climate reporting and mitigation policy but can have large uncertainties in activity data and emission factors. Satellite observations provide independent and timely information to improve these inventories. Inversions rely on the inventory both as the prior estimate and to attribute their results to sectors, so we build on a partnership between bottom-up and top-down methods.",
+      "In Colombia, we constructed a spatially resolved version of the national inventory, combined satellite and point-source observations in an inversion, and traced the differences back to activity data and emission factors to recommend improvements to the inventory. We are now extending this approach to the national inventories of countries across South America.",
+      "We are also currently working on a mill-level inventory of methane from palm oil mill wastewater, which is treated in open ponds and is omitted or estimated with generic parameters in most national inventories. We use Sentinel-2 satellite imagery to identify when the wastewater ponds appeared at each mill, and we compare the inventory with methane plumes observed at mills by the GHGSat satellites. The inventory shows where capturing this methane at the mills can reduce emissions."
+    ],
+    "project": "palm-oil-methane",
+    "thumbnail": "circle_theme2_inventory_circle.png",
+    "figure": {
+      "image": "colombia_inventory_schematic_navy.png",
+      "width": 1600,
+      "height": 930,
+      "layout": "wide",
+      "status": "published",
+      "caption": "Combining observations with national reports helps us improve estimates of where methane comes from. Adapted from Hancock et al. (2026), Fig. 1.",
+      "alt": "Diagram showing satellite observations compared with methane concentrations simulated by GEOS-Chem from Colombia's national inventory. An inversion updates the emissions map, and the differences are traced back to the underlying inventory calculations, with additional information from point-source observations.",
+      "credit": "Redrawn from Hancock et al. (2026), Figure 1, CC BY 4.0, using the published 2023 prior and posterior emission maps. Borders: Natural Earth."
+    },
+    "additional_figures": [
+      {
+        "image": "palm_oil_mills_static_navy.png",
+        "poster": "palm_oil_mills_poster_navy.png",
+        "mp4": "palm_oil_mills_navy.mp4",
+        "webm": "palm_oil_mills_navy.webm",
+        "width": 1216,
+        "height": 986,
+        "status": "preliminary",
+        "caption": "Methane from palm oil mill wastewater in Southeast Asia each year from 2000 to 2024, from our mill-level inventory, with global emissions and their uncertainty below. Preliminary.",
+        "alt": "Animated map of Southeast Asia showing methane emissions from palm oil mill wastewater year by year from 2000 to 2024, concentrated in Sumatra, Peninsular Malaysia and Borneo. Below the map, a line traces global emissions inside a shaded uncertainty band as the years advance."
+      }
+    ],
+    "papers": [
+      {"label": "Manuscript on Colombia's methane inventory", "url": "https://doi.org/10.5194/acp-26-10455-2026"},
+      {"label": "Manuscript on methane emissions in South America", "url": "https://doi.org/10.5194/acp-25-797-2025"}
+    ]
+  },
+  {
+    "slug": "methane-inversion-methodology",
+    "title": "Analytical inversion methodology",
+    "short_title": "Analytical inversions",
+    "intro": "Inversions combine satellite observations with a prior estimate of emissions, and the result depends on the errors assigned to each, because they determine how much the inversion trusts the observations and how uncertain the posterior emissions are.",
+    "paragraphs": [
+      "These errors are commonly treated as uncorrelated, which makes the prior uncertainty of national totals unrealistically small and overcounts the information from dense satellite observations. We construct prior error covariance matrices that combine a national error, shared by all grid cells of a country and sector to represent errors in emission factors or activity data, with local errors that decay with distance, so that national totals keep a realistic uncertainty at any grid resolution.",
+      "We estimate spatially and temporally correlated observation errors from the residuals between TROPOMI and the prior simulation. We separate sectors that overlap in space using their seasonality and error structure, and diagnose how well the observations constrain each sector with sector-reduced averaging kernels. We contribute these methods to the open-source IMI so that other inversions can use them."
+    ],
+    "project": "inversion-error-characterization",
+    "thumbnail": "circle_theme3_errors_circle.png",
+    "figure": {
+      "image": "error_correlations_one_element_navy.png",
+      "width": 1280,
+      "height": 1102,
+      "status": "preliminary",
+      "caption": "Errors can be shared across locations rather than independent. These maps show how errors elsewhere relate to those at the star in Brazil. Preliminary results.",
+      "alt": "Two maps show correlations with a location in Goiás, central Brazil. Prior emission-error correlations share a national component within Brazil. Satellite observation-error correlations decay smoothly with distance from the same location. The shared color scale ranges from zero to one.",
+      "notes": "The prior panel shows correlations for one inversion element in July 2019. The observation panel shows the fitted same-day correlation model as a continuous field, not the locations of actual satellite retrievals.",
+      "credit": "Based on the prior-error covariance and fitted observation-error model from ongoing South America work. Contains modified Copernicus Sentinel-5P data; modeled with GEOS-Chem and IMI. Borders: Natural Earth."
+    },
+    "papers": [],
+    "resources": [
+      {"label": "IMI website", "url": "https://carboninversion.com/"},
+      {"label": "IMI user guide", "url": "https://imi.readthedocs.io/"},
+      {"label": "IMI source code on GitHub", "url": "https://github.com/geoschem/integrated_methane_inversion"}
+    ]
+  }
+]

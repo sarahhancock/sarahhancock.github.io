@@ -1,0 +1,49 @@
+[
+  {
+    "slug": "south-america-methane-trends",
+    "title": "South American methane trends",
+    "topic": "Regional emissions",
+    "summary": "Tracking how methane emissions change across South America, from seasonal wetland cycles to longer-term changes in human sources.",
+    "question": "How have methane emissions across South America changed from 2019 to 2025, and which countries and sectors drive those changes?",
+    "context": "Wetlands, livestock, waste, and fossil fuels can emit methane in overlapping regions. Their atmospheric signals are difficult to separate, yet understanding their different behavior is essential for interpreting regional trends and comparing atmospheric estimates with national reports.",
+    "approach": "I use TROPOMI satellite observations with the Integrated Methane Inversion framework to estimate monthly emissions across South America. Monthly analytical inversions linked through a sequential Kalman filter help distinguish seasonal wetland emissions from changes in anthropogenic sources.",
+    "focus": ["Country- and sector-level emissions over 2019–2025", "Wetland variability in relation to ENSO, hydrology, and total water storage", "Comparisons with national inventories reported to the UNFCCC"],
+    "connection": "This project builds on my earlier South America and Colombia studies, extending the analysis from individual years and countries to a monthly continental record. It is closely linked to my work on inversion error characterization.",
+    "agu": true,
+    "resources": [{"label": "IMI website", "url": "https://carboninversion.com/"}],
+    "related": [{"label": "South America satellite inversion paper", "url": "https://doi.org/10.5194/acp-25-797-2025"}, {"label": "Colombia trends preprint", "url": "https://doi.org/10.5194/egusphere-2026-5754"}]
+  },
+  {
+    "slug": "inversion-error-characterization",
+    "title": "Improved inversion error characterization",
+    "topic": "Methods & uncertainty",
+    "summary": "Improving how satellite inversions represent uncertainty in emission inventories and in the relationship between observations and models.",
+    "question": "How should an atmospheric inversion account for the magnitude and spatial structure of errors when estimating methane emissions?",
+    "context": "An inversion combines atmospheric observations with a prior emissions estimate. The assumed uncertainties determine how much weight each receives. Errors can be shared across locations, so treating all errors as independent can affect both total emissions and their attribution to different sources.",
+    "approach": "I am developing sector-specific prior-error covariances using uncertainties reported in national inventories and ensembles of wetland models. For human sources, I distinguish an error shared across a country's sector total from local uncertainty in where those emissions occur. I also use observation–model residuals to characterize spatially correlated observational errors.",
+    "methods_detail": ["National inventory reports describe uncertainty in country-sector totals, but they do not specify how uncertain the spatial allocation is within each country. My approach represents these as separate components, so an inversion can adjust local emission patterns without treating every grid cell as an independent estimate of the national total.", "On the observation side, I examine how residual errors correlate across locations observed on the same day. This helps represent information shared between nearby satellite observations, including errors associated with atmospheric transport. I test the effects of these choices on emissions, source attribution, and posterior diagnostics."],
+    "focus": ["Prior errors linked to national and sectoral emissions estimates", "Uncertainty in the spatial distribution of emissions within countries", "Correlated observational errors and their effects on inversion results"],
+    "connection": "South America provides an application where wetland and anthropogenic emissions overlap. Testing error assumptions in this setting helps assess how robust the inferred totals, seasonal cycles, and source attribution are.",
+    "agu": true,
+    "related": [{"label": "IMI 2.0 paper", "url": "https://doi.org/10.5194/gmd-18-3311-2025"}],
+    "resources": [
+      {"label": "IMI website", "url": "https://carboninversion.com/"},
+      {"label": "IMI source code", "url": "https://github.com/geoschem/integrated_methane_inversion"},
+      {"label": "PR #427: sector-level diagnostics", "url": "https://github.com/geoschem/integrated_methane_inversion/pull/427"},
+      {"label": "PR #468: emission-weighted sensitivities", "url": "https://github.com/geoschem/integrated_methane_inversion/pull/468"}
+    ]
+  },
+  {
+    "slug": "palm-oil-methane",
+    "title": "Quantifying methane from palm oil",
+    "topic": "Agriculture & wastewater",
+    "summary": "Building a global inventory of methane from palm oil mill wastewater and evaluating it with observations of individual facilities.",
+    "question": "Where does methane from palm oil mill effluent occur, how much is emitted, and how can it be represented more explicitly in emissions inventories?",
+    "context": "Processing oil palm fruit generates wastewater rich in organic material. When this effluent is treated anaerobically, it produces methane. Broad wastewater inventories can obscure the location and behavior of this specific source, making it harder to evaluate emissions and identify mitigation opportunities.",
+    "approach": "I am constructing a gridded global inventory for 2021 by combining national fruit production, mill locations, mapped industrial oil palm extent, and wastewater emission parameters. I compare facility-level estimates with available satellite and airborne methane plume observations, and examine how the inventory can inform atmospheric inversions.",
+    "focus": ["Spatial allocation of emissions to palm oil mills", "Uncertainty in wastewater generation, treatment, and methane recovery", "Comparison with facility-scale observations and assessment of methane capture opportunities"],
+    "connection": "The project connects bottom-up inventory construction with atmospheric observations, with a particular focus on Indonesia, Malaysia, and other palm-producing regions. It is ongoing work; a public manuscript is not yet available.",
+    "agu": false,
+    "related": []
+  }
+]

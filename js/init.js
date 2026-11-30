@@ -29,7 +29,7 @@
 
 	    $('html, body').stop().animate({
 	        'scrollTop': scrollTarget
-	    }, 800, 'swing', function () {
+	    }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 800, 'swing', function () {
 	        if (window.history && window.history.replaceState) {
                window.history.replaceState(null, null, target);
             } else {
@@ -43,7 +43,7 @@
 /* Highlight the current section in the navigation bar
 ------------------------------------------------------*/
 
-	var sections = $("section");
+	var sections = $("#about");
 	var navigation_links = $("#nav-wrap a");
 
 	sections.waypoint({
@@ -88,16 +88,19 @@
 ------------------------------------------------------*/
 
    function syncNavigationVisibility() {
-		var h = $('header').height();
+		var h = $('#about').offset().top;
 		var y = $(window).scrollTop();
       var nav = $('#nav-wrap');
+      var maxScroll = Math.max(0, $(document).height() - $(window).height());
+      // On tall screens, the page can end before the About section reaches the top.
+      var revealAt = Math.min(h - 90, Math.max(0, maxScroll - 140));
 
       if ($(window).outerWidth() <= 768) {
          nav.removeClass('opaque is-hidden');
          return;
       }
 
-      if (y < h - 20) {
+      if (y < revealAt) {
          nav.addClass('is-hidden').removeClass('opaque');
       } else {
          nav.removeClass('is-hidden').addClass('opaque');

@@ -9,63 +9,62 @@
    <meta charset="utf-8">
 	<title>Sarah Hancock</title>
 	<meta name="description" content="Sarah Hancock is a staff researcher in Harvard's Atmospheric Chemistry Modeling Group, based in Santa Cruz, California, studying methane emissions and satellite observations.">
-	<meta name="author" content="">
+	<meta name="author" content="Sarah Hancock">
 
    <!-- Mobile Specific Metas
    ================================================== -->
-	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
 
 	<!-- CSS
     ================================================== -->
    <link rel="stylesheet" href="css/default.css">
 	<link rel="stylesheet" href="css/layout.css">
    <link rel="stylesheet" href="css/media-queries.css">
+   <link rel="stylesheet" href="css/home.css">
+   <link rel="stylesheet" href="css/research.css">
 
    <!-- Script
    ================================================== -->
 	<script src="js/modernizr.js"></script>
+   <script src="js/site.js" defer></script>
 
    <!-- Favicons
 	================================================== -->
-	<link rel="shortcut icon" href="favicon.png" >
+   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=methane-ocean-blue">
+   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=methane-ocean-blue">
 
 </head>
 
 <body>
+   <a class="skip-link" href="#main">Skip to content</a>
 
    <!-- Header
    ================================================== -->
    <header id="home">
 
-      <nav id="nav-wrap">
+      <nav id="nav-wrap" aria-label="Main navigation">
 
+         <button class="home-menu-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open navigation" hidden><span></span><span></span></button>
          <a class="mobile-btn" href="#nav-wrap" title="Show navigation">Show navigation</a>
 	      <a class="mobile-btn" href="#" title="Hide navigation">Hide navigation</a>
 
-         <ul id="nav" class="nav">
-            <li class="current"><a class="smoothscroll" href="#home">Home</a></li>
-            <li><a class="smoothscroll" href="#about">About</a></li>
-            <li><a class="smoothscroll" href="#publications">Publications</a></li>
-            <li><a class="smoothscroll" href="#presentations">Presentations</a></li>
-	         <!-- <li><a class="smoothscroll" href="#resume">Resume</a></li> -->
-         </ul> <!-- end #nav -->
+         <ul id="nav" class="nav"><li class="current"><a class="smoothscroll" href="#about">About me</a></li><li><a href="research.html">Research</a></li><li><a href="publications.html">Publications</a></li><li><a href="presentations.html">Presentations</a></li><li><a href="updates.html">Updates &amp; media</a></li><li><a href="cv.html">CV</a></li></ul> <!-- end #nav -->
 
       </nav> <!-- end #nav-wrap -->
 
       <div class="row banner">
          <div class="banner-text">
             <h1 class="responsive-headline">Sarah Hancock</h1>
-            <h3>Methane Emissions | Satellite Observations | Atmospheric Chemistry</h3>
-            <hr />
             <ul class="social">
-               <li><a href="mailto:sarahhancock@seas.harvard.edu"><i class="fa fa-envelope"></i></a></li>
-               <li><a href="https://www.linkedin.com/in/sarah-e-hancock/"><i class="fa fa-linkedin"></i></a></li>
+               <li><a href="https://scholar.google.com/citations?user=AaRgiAwAAAAJ&amp;hl=en" aria-label="Sarah Hancock on Google Scholar" title="Google Scholar"><img class="scholar-icon" src="images/google-scholar.svg" alt=""></a></li>
+               <li><a href="mailto:sarahhancock@seas.harvard.edu" aria-label="Email Sarah" title="Email"><i class="fa fa-envelope" aria-hidden="true"></i></a></li>
+               <li><a href="https://www.linkedin.com/in/sarah-e-hancock/" aria-label="LinkedIn" title="LinkedIn"><i class="fa fa-linkedin" aria-hidden="true"></i></a></li>
             </ul>
          </div>
       </div>
 
       <p class="scrolldown">
-         <a class="smoothscroll" href="#about"><i class="icon-down-circle"></i></a>
+         <a class="smoothscroll" href="#about" aria-label="Read about me"><i class="icon-down-circle" aria-hidden="true"></i></a>
       </p>
 
    </header> <!-- Header End -->
@@ -73,27 +72,22 @@
 
    <!-- About Section
    ================================================== -->
-   <section id="about">
+   <main id="main" tabindex="-1">
+   <section id="about" aria-labelledby="about-heading">
 
-      <div class="row">
+      <div class="row about-layout">
 
-         <div class="three columns">
-            <img class="profile-pic" src="images/profilepic.jpg" alt="Portrait of Sarah Hancock" />
+         <div class="profile-column">
+            <img class="profile-pic" src="images/profilepic.jpg" alt="Portrait of Sarah Hancock" width="180" height="180" />
          </div>
 
-         <div class="nine columns main-col">
+         <div class="main-col">
 
-            <h2>About Me</h2>
+            <h2 id="about-heading">About Me</h2>
 
             <p>I am a staff researcher in Daniel Jacob's Atmospheric Chemistry Modeling Group at Harvard University, based in Santa Cruz, California. I received my Ph.D. in Environmental Science and Engineering from Harvard in May 2026. My research focuses on methane emissions, with an emphasis on using atmospheric observations and modeling to better understand where emissions come from and how they vary across regions and sectors. Outside of research, I enjoy vegan baking, swimming, and spending time in the sun.</p>
 
-            <div class="row">
-               <div class="columns download">
-                  <p>
-                     <a href="files/Hancock_CV.pdf" class="button" download><i class="fa fa-download"></i>Download CV</a>
-                  </p>
-               </div>
-            </div>
+            <p class="about-cv"><a href="cv.html" class="button"><i class="fa fa-file-text-o" aria-hidden="true"></i>View CV</a></p>
 
          </div> <!-- end .main-col -->
 
@@ -101,264 +95,25 @@
 
    </section> <!-- About Section End-->
 
+   <section class="home-more" id="research-overview" aria-labelledby="home-research-heading"><div class="home-section-inner">
+    <h2 id="home-research-heading">Research</h2>
+    <div class="home-research-overview">
+    <p>I started researching methane during my PhD because I was interested in livestock emissions. This led me to South America, where cattle are the largest source of anthropogenic methane.</p>
+    <p>We use TROPOMI satellite observations and the <a href="https://carboninversion.com/">Integrated Methane Inversion (IMI)</a> to better estimate methane emissions, but South America is a complex methane landscape. Wetland emissions overlap with those from agriculture, fossil fuels, and waste, making it difficult to tell how much each source emits and which sources are driving changes over time.</p>
+    <p>My work has since expanded to use South America and Colombia as regional case studies for broader scientific questions about what drives methane variability, how satellite observations can inform national reporting and mitigation, and how we can improve the methods we use to estimate emissions and quantify their uncertainties.</p>
+    </div>
+    <ul class="home-research-links"><li><a class="research-topic-link" href="research.html#methane-variability-and-drivers"><img class="research-topic-circle" src="images/research/circle_theme1_wetlands_circle.png" alt="" width="230" height="230" loading="lazy"><span>Methane variability and its drivers</span></a></li><li><a class="research-topic-link" href="research.html#national-reporting-and-mitigation"><img class="research-topic-circle" src="images/research/circle_theme2_inventory_circle.png" alt="" width="230" height="230" loading="lazy"><span>National emission reporting and methane mitigation</span></a></li><li><a class="research-topic-link" href="research.html#methane-inversion-methodology"><img class="research-topic-circle" src="images/research/circle_theme3_errors_circle.png" alt="" width="230" height="230" loading="lazy"><span>Analytical inversion methodology</span></a></li></ul></div></section>
+   </main>
 
-      <!-- Publications Section
-   ================================================== -->
-   <section id="publications">
-      <div class="resume-shell">
-
-         <div class="row">
-            <div class="three columns header-col">
-               <h1><span>Publications</span></h1>
-            </div>
-
-            <div class="nine columns main-col">
-
-               <div class="row item publication-group">
-                  <div class="twelve columns">
-                     <h3>First-Author</h3>
-                  </div>
-               </div>
+   <footer class="home-footer">
+      <nav aria-label="More pages"><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="presentations.html">Presentations</a><a href="updates.html">Updates &amp; media</a><a href="cv.html">CV</a></nav>
+   </footer>
 
 
-               <div class="row item">
-                  <div class="twelve columns">
-                     <p><b>Hancock, S.E.</b>, Jacob, D.J., Balasus, N., Garzon, C.A., Costa Junior, C., Johnson, M.R., Calderón-Cangrejo, N., Winton, S., He, M., Potyk, L., Estrada, L.A., Jimenez, R., Ardila, A., Morales-Rincon, L., and France, J.L. Explaining the rapid 2019–2024 increase in methane emissions from Colombia seen in satellite observations: a high-resolution inverse analysis. <i>EGUsphere</i> [preprint, under review for Atmospheric Chemistry and Physics]. <a href="https://doi.org/10.5194/egusphere-2026-5754">https://doi.org/10.5194/egusphere-2026-5754</a>, 2026.</p>
-                  </div>
-               </div>
-
-               <div class="row item">
-                  <div class="twelve columns">
-                     <p>
-                     <b>Hancock, S.E.</b>, Jacob, D.J., Jimenez, R., Ardila, A., Morales-Rincon, L., Rojas, N., Estrada, L.A., Balasus, N., East, J.D., Sulprizio, M.P., Wang, X., France, J.L., Potyk, L., Penn, E., Chen, Z., Varon, D.J., Frankenberg, C., Baranski, M., Calcan, A., and Parker, R.J. Applying satellite observations to improve bottom-up national emission inventories for methane: application to Colombia. <i>Atmospheric Chemistry and Physics</i>, 26, 10455–10476. <a href="https://doi.org/10.5194/acp-26-10455-2026">https://doi.org/10.5194/acp-26-10455-2026</a>, 2026.
-                     </p>
-                  </div>
-               </div>
-
-               <div class="row item">
-                  <div class="twelve columns">
-                     <p>
-                     <b>Hancock, S.E.</b>, Jacob, D.J., Chen, Z., Nesser, H., Davitt, A., Varon, D.J., Sulprizio, M.P., Balasus, N., Estrada, L.A., Cazorla, M., Dawidowski, L., Diez, S., East, J.D., Penn, E., Randles, C.A., Worden, J., Aben, I., Parker, R.J., and Maasakkers, J.D. Satellite quantification of methane emissions from South American countries: a high-resolution inversion of TROPOMI and GOSAT observations. <i>Atmospheric Chemistry and Physics</i>, 25, 797–817. <a href="https://doi.org/10.5194/acp-25-797-2025">https://doi.org/10.5194/acp-25-797-2025</a>, 2025.
-                     </p>
-                  </div>
-               </div>
-
-               <div class="row item">
-                  <div class="twelve columns">
-                     <p>
-                     <b>Hancock, S.E.</b>, Fiore, A.M., Westervelt, D.M., Correa, G., Lamarque, J.-F., Venkataraman, C., and Sharma, A. Changing PM2.5 and related meteorology over India from 1950–2014: A new perspective from a chemistry–climate model ensemble. <i>Environmental Research: Climate</i>, 2, 015003. <a href="https://doi.org/10.1088/2752-5295/acb22a">https://doi.org/10.1088/2752-5295/acb22a</a>, 2023.
-                     </p>
-                  </div>
-               </div>
-
-               <div class="row item publication-group" style="margin-top:30px;">
-                  <div class="twelve columns">
-                     <h3>Co-Author</h3>
-                  </div>
-               </div>
-
-
-               <div class="row item">
-                  <div class="twelve columns">
-                     <p>Chen, Z., Jacob, D.J., Lin, H., Balasus, N., <b>Hancock, S.E.</b>, Estrada, L.A., East, J.D., Zhang, Y., Wang, X., He, M., Liu, M., and Varon, D.J. Tropical wetland methane emissions and trends (2004–2023) inferred from Landsat-based inundated vegetation data. <i>Environmental Science &amp; Technology</i>, 60, 21159–21167. <a href="https://doi.org/10.1021/acs.est.6c05412">https://doi.org/10.1021/acs.est.6c05412</a>, 2026.</p>
-                  </div>
-               </div>
-
-               <div class="row item">
-                  <div class="twelve columns">
-                     <p>Estrada, L.A., Jacob, D.J., He, M., East, J.D., Varon, D.J., Balasus, N., <b>Hancock, S.E.</b>, Sulprizio, M., Bowman, K.W., Worden, J.R., Reidy, E., and Runkle, B.R.K. Quantifying national, state, and oil/gas field methane emissions and trends in the US (2019–2024) through high resolution inversion of satellite observations. <i>Atmospheric Chemistry and Physics</i>, 26, 10629–10646. <a href="https://doi.org/10.5194/acp-26-10629-2026">https://doi.org/10.5194/acp-26-10629-2026</a>, 2026.</p>
-                  </div>
-               </div>
-
-               <div class="row item">
-                  <div class="twelve columns">
-                     <p>Balasus, N., Jacob, D.J., Bloom, A.A., East, J.D., Estrada, L.A., <b>Hancock, S.E.</b>, He, M., Mooring, T.A., Turner, A.J., and Worden, J.R. 2019–2024 trends in African livestock and wetland emissions as contributors to the global methane rise. <i>Atmospheric Chemistry and Physics</i>, 26, 4601–4617. <a href="https://doi.org/10.5194/acp-26-4601-2026">https://doi.org/10.5194/acp-26-4601-2026</a>, 2026.</p>
-                  </div>
-               </div>
-
-               <div class="row item">
-                  <div class="twelve columns">
-                     <p>East, J.D., Jacob, D.J., Jervis, D., Balasus, N., Estrada, L.A., <b>Hancock, S.E.</b>, Sulprizio, M.P., Thomas, J., Wang, X., Chen, Z., Varon, D.J., and Worden, J.R. Worldwide inference of national methane emissions by inversion of satellite observations with UNFCCC prior estimates. <i>Nature Communications</i>, 16, 11004. <a href="https://doi.org/10.1038/s41467-025-67122-8">https://doi.org/10.1038/s41467-025-67122-8</a>, 2025.</p>
-                  </div>
-               </div>
-
-               <div class="row item">
-                  <div class="twelve columns">
-                     <p>
-                     Estrada, L.A., Varon, D.J., Sulprizio, M., Nesser, H., Chen, Z., Balasus, N., <b>Hancock, S.E.</b>, He, M., East, J.D., Mooring, T.A., Oort Alonso, A., Maasakkers, J.D., Aben, I., Baray, S., Bowman, K.W., Worden, J.R., Cardoso-Saldaña, F.J., Reidy, E., and Jacob, D.J. Integrated Methane Inversion (IMI) 2.0: an improved research and stakeholder tool for monitoring total methane emissions with high resolution worldwide using TROPOMI satellite observations. <i>Geoscientific Model Development</i>, 18, 3311–3330. <a href="https://doi.org/10.5194/gmd-18-3311-2025">https://doi.org/10.5194/gmd-18-3311-2025</a>, 2025.
-                     </p>
-                  </div>
-               </div>
-
-               <div class="row item">
-                  <div class="twelve columns">
-                     <p>
-                     Chen, Z., Lin, H., Balasus, N., Hardy, A., East, J.D., Zhang, Y., Runkle, B.R.K., <b>Hancock, S.E.</b>, Taylor, C.A., Du, X., Sander, B.O., and Jacob, D.J. Global Rice Paddy Inventory (GRPI): A high-resolution inventory of methane emissions from rice agriculture based on Landsat satellite inundation data. <i>Earth’s Future</i>, 13, e2024EF005479. <a href="https://doi.org/10.1029/2024EF005479">https://doi.org/10.1029/2024EF005479</a>, 2025.
-                     </p>
-                  </div>
-               </div>
-
-               <div class="row item">
-                  <div class="twelve columns">
-                     <p>
-                     Chen, Z., Jacob, D.J., Gautam, R., Omara, M., Stavins, R.N., Stowe, R.C., Nesser, H.O., Sulprizio, M.P., Lorente, A., Varon, D.J., Lu, X., Shen, L., Qu, Z., Pendergrass, D.C., and <b>Hancock, S.E.</b> Satellite quantification of methane emissions and oil/gas methane intensities from individual countries in the Middle East and North Africa: Implications for climate action. <i>Atmospheric Chemistry and Physics</i>, 23, 5945–5967. <a href="https://doi.org/10.5194/acp-23-5945-2023">https://doi.org/10.5194/acp-23-5945-2023</a>, 2023.
-                     </p>
-                  </div>
-               </div>
-
-               <div class="row item">
-                  <div class="twelve columns">
-                     <p>
-                     Fiore, A.M., <b>Hancock, S.E.</b>, Lamarque, J.-F., Correa, G.P., Chang, K.-L., Ru, M., Cooper, O., Gaudel, A., Polvani, L.M., Sauvage, B., and Ziemke, J.R. Understanding recent tropospheric ozone trends in the context of large internal variability: A new perspective from chemistry–climate models. <i>Environmental Research: Climate</i>, 1, 025008. <a href="https://doi.org/10.1088/2752-5295/ac9cc2">https://doi.org/10.1088/2752-5295/ac9cc2</a>, 2022.
-                     </p>
-                  </div>
-               </div>
-
-               <div class="row item">
-                  <div class="twelve columns">
-                     <p>
-                     Fiore, A.M., Milly, G.P., <b>Hancock, S.E.</b>, Quiñones, L., Bowden, J.H., Helstrom, E., et al. Characterizing changes in eastern U.S. pollution events in a warming world. <i>Journal of Geophysical Research: Atmospheres</i>, 127, e2021JD035985. <a href="https://doi.org/10.1029/2021JD035985">https://doi.org/10.1029/2021JD035985</a>, 2022.
-                     </p>
-                  </div>
-               </div>
-
-               <div class="row item">
-                  <div class="twelve columns">
-                     <p>
-                     Varon, D.J., Jacob, D.J., Sulprizio, M.P., Estrada, L.A., Downs, W.B., Shen, L., <b>Hancock, S.E.</b>, Nesser, H., Qu, Z., Penn, E., Chen, Z., Lu, X., Lorente, A., Tewari, A., and Randles, C.A. Integrated Methane Inversion (IMI 1.0): A user-friendly, cloud-based facility for inferring high-resolution methane emissions from TROPOMI satellite observations. <i>Geoscientific Model Development</i>, 15, 5787–5805. <a href="https://doi.org/10.5194/gmd-15-5787-2022">https://doi.org/10.5194/gmd-15-5787-2022</a>, 2022.
-                     </p>
-                  </div>
-               </div>
-
-            </div>
-         </div>
-
-      </div>
-   </section>
-
-
-   <!-- Selected Presentations Section
-   ================================================== -->
-   <section id="presentations">
-      <div class="resume-shell">
-
-         <div class="row">
-            <div class="three columns header-col">
-               <h1><span>Selected Presentations</span></h1>
-            </div>
-
-            <div class="nine columns main-col">
-
-               <div class="row item">
-                  <div class="twelve columns">
-                     <p>
-                     American Geophysical Union (AGU) Fall 2025 Meeting, December 2025. Explaining the rapid 2019-2024 increase in methane emissions from Colombia seen in satellite observations: a high-resolution inverse analysis.
-                     </p>
-                  </div>
-               </div>
-
-               <div class="row item">
-                  <div class="twelve columns">
-                     <p>
-                     Harvard Methane Initiative Workshop, São Paulo, Brazil, December 2025. Integrating bottom-up and satellite methods to quantify methane emissions in South America.
-                     </p>
-                  </div>
-               </div>
-
-               <div class="row item">
-                  <div class="twelve columns">
-                     <p>
-                     European Geosciences Union (EGU) Annual Meeting, April 2025. Evaluating the Utility of Satellite Observations for Improving Bottom-Up National Emission Inventories: Application to Colombia.
-                     </p>
-                  </div>
-               </div>
-
-               <div class="row item">
-                  <div class="twelve columns">
-                     <p>
-                     American Meteorological Society (AMS) Annual Meeting, January 2025. Evaluating the Utility of Satellite Observations for Improving Bottom-Up National Emission Inventories: Application to Colombia.
-                     </p>
-                  </div>
-               </div>
-
-               <div class="row item">
-                  <div class="twelve columns">
-                     <p>
-                     Private and Public, Scientific, Academic, and Consumer Food Policy Group (PAPSAC), December 2024. Using satellite observations to monitor methane from livestock. (Invited)
-                     </p>
-                  </div>
-               </div>
-
-               <div class="row item">
-                  <div class="twelve columns">
-                     <p>
-                     American Geophysical Union (AGU) Fall 2023 Meeting, December 2023. Remote. South American methane: a high-resolution inversion of blended TROPOMI+GOSAT satellite observations.
-                     </p>
-                  </div>
-               </div>
-
-               <div class="row item">
-                  <div class="twelve columns">
-                     <p>
-                     American Meteorological Society (AMS) Annual Meeting, January 2021. Remote. Changing PM2.5 and related meteorology over India from 1950-2014: A new perspective from a chemistry-climate model ensemble.
-                     </p>
-                  </div>
-               </div>
-
-               <div class="row item">
-                  <div class="twelve columns">
-                     <p>
-                     Community Earth System Model (CESM) Winter Working Group Meeting, February 2021. Changing PM2.5 and related meteorology over India from 1950-2014: A new perspective from a chemistry-climate model ensemble.
-                     </p>
-                  </div>
-               </div>
-
-               <div class="row item">
-                  <div class="twelve columns">
-                     <p>
-                     American Geophysical Union (AGU) Fall 2020 Meeting, December 2020. Changing PM2.5 and related meteorology over India from 1950-2014: A new perspective from a chemistry-climate model ensemble.
-                     </p>
-                  </div>
-               </div>
-
-            </div>
-         </div>
-
-      </div>
-   </section>
-
-
-
-
-   <!-- footer
-   ================================================== -->
-   <footer>
-
-      <div class="row">
-
-         <div class="twelve columns">
-
-            <ul class="social-links">
-            </ul>
-
-         </div>
-
-         <div id="go-top"><a class="smoothscroll" title="Back to Top" href="#home"><i class="icon-up-open"></i></a></div>
-
-      </div>
-
-   </footer> <!-- Footer End-->
-
-   <!-- Java Script
-   ================================================== -->
-   <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
-   <script>window.jQuery || document.write('<script src="js/jquery-1.10.2.min.js"><\/script>')</script>
-   <script type="text/javascript" src="js/jquery-migrate-1.2.1.min.js"></script>
-
+   <script src="js/jquery-1.10.2.min.js"></script>
+   <script src="js/jquery-migrate-1.2.1.min.js"></script>
    <script src="js/waypoints.js"></script>
    <script src="js/jquery.fittext.js"></script>
    <script src="js/init.js"></script>
-
 </body>
-
 </html>

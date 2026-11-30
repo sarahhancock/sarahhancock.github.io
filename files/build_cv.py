@@ -1,5 +1,6 @@
 """Rebuild the linked CV from career details and website publications."""
 import re
+import json
 from pathlib import Path
 
 from reportlab.lib import colors
@@ -24,9 +25,10 @@ pdfmetrics.registerFontFamily('Times-Roman', normal='Times-Roman', bold='Times-B
 
 
 def build():
-    site = (ROOT / 'index.html').read_text()
     story = []
     body = ParagraphStyle('body', fontName='Times-Roman', fontSize=11, leading=14, spaceAfter=8)
+    award_style = ParagraphStyle('award', parent=body, spaceAfter=3, leading=13)
+    citation_style = ParagraphStyle('citation', parent=body, leftIndent=22, firstLineIndent=-22, fontSize=10.5, leading=13.5)
     heading = ParagraphStyle('section', parent=body, fontName='Times-Bold', spaceBefore=12, spaceAfter=4, keepWithNext=True)
     center = ParagraphStyle('center', parent=body, alignment=TA_CENTER, spaceAfter=2)
 
@@ -42,7 +44,7 @@ def build():
     para('Sarah Hancock, Ph.D.', ParagraphStyle('name', parent=center, fontName='Times-Bold', fontSize=18, leading=22))
     para('Santa Cruz, California | sarahhancock@seas.harvard.edu', center)
     para('<link href="https://sarahhancock.github.io">sarahhancock.github.io</link>', center)
-    para('<i>Updated November 20, 2026</i>', center)
+    para('<i>Updated November 29, 2026</i>', center)
     section('EDUCATION')
     para('<b>Harvard University</b> | 2026<br/>Ph.D., Environmental Science and Engineering<br/>Advisor: Dr. Daniel J. Jacob')
     para('<b>Columbia University</b> | 2017 - 2021<br/>Bachelor of Science, Computer Science')
@@ -50,14 +52,20 @@ def build():
     para('<b>Staff Researcher, Harvard University</b> | May 2026 - Present<br/>Atmospheric Chemistry Modeling Group, Daniel J. Jacob<br/>Based in Santa Cruz, California')
     para('<b>NSF Graduate Research Fellow, Harvard University</b> | August 2021 - May 2026<br/>Advisor: Dr. Daniel J. Jacob')
     para('<b>Research Assistant, Lamont-Doherty Earth Institute</b> | May 2020 - October 2021<br/>Advisors: Dr. Arlene M. Fiore, Dr. Daniel M. Westervelt')
-    publications = site.split('<section id="publications">', 1)[1].split('</section>', 1)[0]
-    first, co = publications.split('<h3>Co-Author</h3>', 1)
-    for title, block in [('FIRST-AUTHOR PUBLICATIONS', first), ('CO-AUTHOR PUBLICATIONS', co)]:
+    publications = json.loads((ROOT / 'files/publications.json').read_text())
+    sections = [
+        ('FIRST-AUTHOR PUBLICATIONS', [p for p in publications if p['group'] == 'first']),
+        ('CO-AUTHOR PUBLICATIONS', [p for p in publications if p['group'] == 'co']),
+    ]
+    publication_number = 0
+    for title, papers in sections:
         section(title)
-        for citation in re.findall(r'<p>(.*?)</p>', block, re.S):
-            citation = re.sub(r'\s+', ' ', citation).strip()
+        for paper in papers:
+            citation = paper['citation'].replace('\\"', '"')
+            publication_number += 1
+            label = str(publication_number)
             citation = re.sub(r'<a href="([^"]+)">(.*?)</a>', r'<link href="\1" color="#315b85">\2</link>', citation)
-            para(citation)
+            para(f'[{label}] {citation}', citation_style)
         if title == 'FIRST-AUTHOR PUBLICATIONS':
             section('HONORS AND GRANTS')
             for award in [
@@ -69,12 +77,12 @@ def build():
                 '2021 American Meteorological Society Graduate Fellowship',
                 '2020, 2021 Columbia University Earth Institute Collaborative Research Grant',
             ]:
-                para(award)
+                para(award, award_style)
 
     section('SELECTED PRESENTATIONS')
-    talks = site.split('<section id="presentations">', 1)[1].split('</section>', 1)[0]
-    for talk in re.findall(r'<p>(.*?)</p>', talks, re.S):
-        para(re.sub(r'\s+', ' ', talk).strip())
+    talks = json.loads((ROOT / 'files/presentations.json').read_text())
+    for talk in talks:
+        para(talk)
 
     section('TEACHING EXPERIENCE')
     for text in [

@@ -1,0 +1,7 @@
+.DS_Store
+__pycache__/
+*.pyc
+
+# Unfinished slides and design previews are not website content.
+/files/Hancock_AGU_2026.pptx
+/output/favicon-options/
