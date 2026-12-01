@@ -4,6 +4,7 @@ import re
 from datetime import datetime
 from html import escape
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECTS = json.loads((ROOT / 'files/projects.json').read_text())
@@ -13,6 +14,48 @@ TALKS = json.loads((ROOT / 'files/presentations.json').read_text())
 EMAIL = 'sarahhancock@seas.harvard.edu'
 NAVIGATION = [('About me', '/#about'), ('Research', '/research/'), ('Publications', '/publications/'), ('Presentations', '/presentations/'), ('Updates & media', '/updates/'), ('CV', '/cv/')]
 ORIGIN = 'https://sarahhancock.github.io'
+
+
+def profile_metadata():
+    profile = {
+        '@context': 'https://schema.org',
+        '@type': 'ProfilePage',
+        '@id': ORIGIN + '/#profile',
+        'url': ORIGIN + '/',
+        'name': 'Sarah Hancock',
+        'mainEntity': {
+            '@type': 'Person',
+            '@id': ORIGIN + '/#sarah-hancock',
+            'name': 'Sarah Hancock',
+            'alternateName': 'Sarah E. Hancock',
+            'url': ORIGIN + '/',
+            'image': ORIGIN + '/images/profilepic.jpg',
+            'description': "Staff researcher in Harvard University's Atmospheric Chemistry Modeling Group, studying methane emissions with satellite observations and atmospheric modeling.",
+            'jobTitle': 'Staff Researcher',
+            'worksFor': {'@type': 'Organization', 'name': 'Harvard University'},
+            'affiliation': {
+                '@type': 'Organization',
+                'name': 'Atmospheric Chemistry Modeling Group',
+                'url': 'https://acmg.seas.harvard.edu/',
+            },
+            'sameAs': [
+                'https://scholar.google.com/citations?user=AaRgiAwAAAAJ&hl=en',
+                'https://www.linkedin.com/in/sarah-e-hancock/',
+            ],
+        },
+    }
+    data = json.dumps(profile, ensure_ascii=True, indent=2).replace('<', r'\u003c')
+    return f'<script type="application/ld+json">\n{data}\n</script>'
+
+
+def sitemap():
+    root = ET.Element('urlset', xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
+    paths = ['/'] + [url for _, url in NAVIGATION if '#' not in url]
+    for path in paths:
+        entry = ET.SubElement(root, 'url')
+        ET.SubElement(entry, 'loc').text = ORIGIN + path
+    ET.indent(root, space='  ')
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding='unicode') + '\n'
 
 
 def page(title, active, content, description):
@@ -73,7 +116,7 @@ def home():
     <p>My work has since expanded to use South America and Colombia as regional case studies for broader scientific questions about what drives methane variability, how satellite observations can inform national reporting and mitigation, and how we can improve the methods we use to estimate emissions and quantify their uncertainties.</p>
     </div>
     <ul class="home-research-links">{research_links}</ul></div></section>'''
-    return content.replace('<!-- HOME_MORE -->', more).replace('<!-- FOOTER_LINKS -->', footer_links)
+    return content.replace('<!-- PROFILE_DATA -->', profile_metadata()).replace('<!-- HOME_MORE -->', more).replace('<!-- FOOTER_LINKS -->', footer_links)
 
 
 def updates():
@@ -213,6 +256,8 @@ def build():
         path = ROOT / filename
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content)
+    (ROOT / 'sitemap.xml').write_text(sitemap())
+    (ROOT / 'robots.txt').write_text('User-agent: *\nAllow: /\n\nSitemap: ' + ORIGIN + '/sitemap.xml\n')
     print(f'Built {len(pages)} pages')
 
 

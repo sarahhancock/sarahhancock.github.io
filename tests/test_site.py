@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 import unittest
 from urllib.parse import unquote, urlsplit
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 CLEAN_ROUTES = ['research', 'publications', 'presentations', 'updates', 'cv']
@@ -45,6 +46,53 @@ class Page(HTMLParser):
 
 
 class SiteTests(unittest.TestCase):
+    def test_home_search_title_without_changing_visible_name(self):
+        home = (ROOT / 'index.html').read_text()
+        self.assertIn('<title>Sarah Hancock | Methane Researcher at Harvard</title>', home)
+        self.assertIn('<h1 class="responsive-headline">Sarah Hancock</h1>', home)
+        self.assertIn('name="description"', home)
+
+    def test_home_profile_metadata_matches_public_biography_and_profiles(self):
+        home = (ROOT / 'index.html').read_text()
+        blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', home, re.S)
+        self.assertEqual(len(blocks), 1)
+        profile = json.loads(blocks[0])
+        self.assertEqual(profile['@context'], 'https://schema.org')
+        self.assertEqual(profile['@type'], 'ProfilePage')
+        self.assertEqual(profile['url'], 'https://sarahhancock.github.io/')
+        person = profile['mainEntity']
+        self.assertEqual(person['@type'], 'Person')
+        self.assertEqual(person['name'], 'Sarah Hancock')
+        self.assertEqual(person['jobTitle'], 'Staff Researcher')
+        self.assertEqual(person['worksFor']['name'], 'Harvard University')
+        self.assertEqual(person['affiliation']['name'], 'Atmospheric Chemistry Modeling Group')
+        self.assertEqual(person['image'], 'https://sarahhancock.github.io/images/profilepic.jpg')
+        for url in person['sameAs']:
+            self.assertIn(url, Page(ROOT / 'index.html').links)
+        self.assertNotIn('<!-- PROFILE_DATA -->', home)
+        self.assertLess(home.index('type="application/ld+json"'), home.index('</head>'))
+
+    def test_sitemap_contains_only_canonical_public_pages(self):
+        root = ET.fromstring((ROOT / 'sitemap.xml').read_text())
+        namespace = {'sm': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+        urls = [node.text for node in root.findall('sm:url/sm:loc', namespace)]
+        expected = ['https://sarahhancock.github.io/'] + [f'https://sarahhancock.github.io/{slug}/' for slug in CLEAN_ROUTES]
+        self.assertEqual(urls, expected)
+        self.assertEqual(len(urls), len(set(urls)))
+        for url in urls:
+            target = ROOT / urlsplit(url).path.lstrip('/') / 'index.html'
+            html = target.read_text()
+            self.assertIn(f'<link rel="canonical" href="{url}">', html)
+            self.assertNotIn('http-equiv="refresh"', html)
+        self.assertNotIn('.html', ''.join(urls))
+        self.assertNotIn('#', ''.join(urls))
+
+    def test_crawler_file_allows_pages_and_points_to_sitemap(self):
+        robots = (ROOT / 'robots.txt').read_text()
+        self.assertIn('User-agent: *\nAllow: /', robots)
+        self.assertIn('Sitemap: https://sarahhancock.github.io/sitemap.xml', robots)
+        self.assertNotIn('Disallow:', robots)
+
     def test_local_destinations(self):
         for path in SITE_PAGES:
             page = Page(path)
