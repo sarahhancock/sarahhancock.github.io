@@ -338,11 +338,18 @@ class SiteTests(unittest.TestCase):
     def test_home_navigation_starts_hidden_without_hiding_mobile_fallback(self):
         html = (ROOT / 'index.html').read_text()
         self.assertIn('<nav id="nav-wrap" class="is-hidden"', html)
-        css = (ROOT / 'css/home.css').read_text()
-        self.assertIn('.no-js #nav-wrap.is-hidden { opacity: 1; visibility: visible;', css)
-        self.assertIn('#nav-wrap.is-hidden { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }', css)
-        self.assertIn('outerWidth() <= 767', (ROOT / 'js/init.js').read_text())
-        self.assertIn("css('scroll-margin-top')", (ROOT / 'js/init.js').read_text())
+        self.assertIn('#home #nav-wrap:not([data-visible]) { opacity: 0; visibility: hidden;', html)
+        self.assertLess(html.index('id="home-navigation-guard"'), html.index('href="/css/default.css"'))
+        self.assertIn('<noscript><style>#home #nav-wrap { opacity: 1 !important;', html)
+        self.assertIn('@media (max-width: 767px)', html)
+        script = (ROOT / 'js/site.js').read_text()
+        self.assertIn("homeNav.toggleAttribute('data-visible', visible)", script)
+        self.assertIn('window.scrollY > 0', script)
+        self.assertIn("window.addEventListener('pageshow', syncHomeNavigation)", script)
+        self.assertIn("window.addEventListener('pagehide'", script)
+        self.assertNotIn('syncNavigationVisibility', (ROOT / 'js/init.js').read_text())
+        for asset in ['/js/site.js', '/js/init.js', '/css/home.css']:
+            self.assertIn(asset + '?v=nav-20261130', html)
 
     def test_analytical_topic_keeps_existing_links(self):
         home = (ROOT / 'index.html').read_text()

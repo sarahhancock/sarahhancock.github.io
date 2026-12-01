@@ -83,34 +83,6 @@
    });
 
 
-/*----------------------------------------------------*/
-/*	Fade In/Out Primary Navigation
-------------------------------------------------------*/
-
-   function syncNavigationVisibility() {
-		var h = $('#about').offset().top;
-		var y = $(window).scrollTop();
-      var nav = $('#nav-wrap');
-      var revealOffset = parseFloat($('#about').css('scroll-margin-top')) || 90;
-      var maxScroll = Math.max(0, $(document).height() - $(window).height());
-      // On tall screens, the page can end before the About section reaches the top.
-      var revealAt = Math.min(h - revealOffset - 1, Math.max(0, maxScroll - 140));
-
-      if ($(window).outerWidth() <= 767) {
-         nav.removeClass('opaque is-hidden');
-         return;
-      }
-
-      if (y < revealAt) {
-         nav.addClass('is-hidden').removeClass('opaque');
-      } else {
-         nav.removeClass('is-hidden').addClass('opaque');
-      }
-   }
-
-   syncNavigationVisibility();
-   $(window).on('scroll resize', syncNavigationVisibility);
-
 });
 
 

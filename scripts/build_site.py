@@ -33,7 +33,7 @@ def page(title, active, content, description):
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=methane-ocean-blue">
   <link rel="stylesheet" href="/css/site.css">
   <link rel="stylesheet" href="/css/research.css">
-  <script src="/js/site.js" defer></script>
+  <script src="/js/site.js?v=nav-20261130" defer></script>
 </head>
 <body id="top" class="{'home-page' if active == 'Home' else 'inner-page'} page-{page_class}">
   <a class="skip-link" href="#main">Skip to content</a>
